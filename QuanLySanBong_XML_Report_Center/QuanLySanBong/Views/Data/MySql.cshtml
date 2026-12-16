@@ -1,0 +1,98 @@
+﻿@model System.Data.DataTable
+@{
+    ViewData["Title"] = "Dữ liệu MySQL";
+    string ColumnClass(string name)
+    {
+        var n = name.ToLowerInvariant();
+        if (n.EndsWith("id") || n.Contains("soluong")) return "cell-center";
+        if (n.Contains("gia") || n.Contains("tien") || n.Contains("amount") || n.Contains("price")) return "cell-number";
+        return "";
+    }
+}
+<div class="page-title-row">
+    <div>
+        <div class="eyebrow">NGUỒN DỮ LIỆU</div>
+        <h1>@Model.TableName</h1>
+        <p>MySQL <span class="meta-separator">·</span> FootballFieldSourceDB <span class="meta-separator">·</span> Tối đa 100 bản ghi.</p>
+    </div>
+    <a class="btn btn-outline-custom" asp-controller="Home" asp-action="Index">← Tổng quan</a>
+</div>
+
+<section class="panel table-panel data-explorer">
+    <div class="panel-head data-panel-head">
+        <div>
+            <h3>Dữ liệu nguồn</h3>
+            <p><strong class="record-count">@Model.Rows.Count</strong> bản ghi được tải</p>
+        </div>
+        <span class="read-only"><span class="read-only-dot"></span> MYSQL SOURCE</span>
+    </div>
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty-state">
+            <span>▤</span>
+            <strong>Bảng hiện chưa có dữ liệu</strong>
+            <p>Đây có thể là bảng hàng đợi chưa phát sinh bản ghi.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive data-table-wrap">
+            <table class="table data-table polished-table">
+                <thead>
+                    <tr>
+                        @foreach (System.Data.DataColumn c in Model.Columns)
+                        {
+                            <th class="@ColumnClass(c.ColumnName)">@c.ColumnName</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (System.Data.DataRow row in Model.Rows)
+                    {
+                        <tr>
+                            @foreach (System.Data.DataColumn column in Model.Columns)
+                            {
+                                var raw = row[column] is DBNull ? "—" : Convert.ToString(row[column]) ?? "—";
+                                var isBoolean = bool.TryParse(raw, out var boolValue);
+                                var columnLower = column.ColumnName.ToLowerInvariant();
+                                var isStatusColumn = columnLower.Contains("status") || columnLower.Contains("trangthai");
+                                var normalized = raw.Trim().ToLowerInvariant();
+                                var statusClass = normalized switch
+                                {
+                                    "active" or "completed" or "paid" or "success" or "synced" => "state-positive",
+                                    "inactive" or "cancelled" or "canceled" or "failed" or "error" => "state-negative",
+                                    "pending" or "requested" or "processing" or "waiting" => "state-pending",
+                                    _ => "state-neutral"
+                                };
+                                <td class="@ColumnClass(column.ColumnName)">
+                                    @if (raw == "—")
+                                    {
+                                        <span class="cell-muted">—</span>
+                                    }
+                                    else if (isBoolean)
+                                    {
+                                        <span class="boolean-badge @(boolValue ? "state-positive" : "state-negative")"><span class="badge-dot"></span>@(boolValue ? "Có" : "Không")</span>
+                                    }
+                                    else if (isStatusColumn)
+                                    {
+                                        <span class="status-badge @statusClass"><span class="badge-dot"></span>@raw</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="cell-value">@raw</span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+<nav class="mysql-nav" aria-label="Bảng MySQL">
+    @foreach (var t in new[] { "source_customer", "source_pitch", "source_booking", "source_booking_line", "source_sync_outbox" })
+    {
+        <a class="@(Model.TableName == t ? "selected" : "")" asp-action="MySql" asp-route-table="@t">@t</a>
+    }
+</nav>

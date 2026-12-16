@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="SyncBatch">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Customers" minOccurs="0">
+          <xs:complexType><xs:sequence>
+            <xs:element name="Customer" minOccurs="0" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="FullName" type="xs:string"/>
+                  <xs:element name="Phone" type="xs:string" minOccurs="0"/>
+                  <xs:element name="Email" type="xs:string" minOccurs="0"/>
+                </xs:sequence>
+                <xs:attribute name="externalId" type="xs:string" use="required"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="Pitches" minOccurs="0">
+          <xs:complexType><xs:sequence>
+            <xs:element name="Pitch" minOccurs="0" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="Code" type="xs:string"/>
+                  <xs:element name="Name" type="xs:string"/>
+                  <xs:element name="Type" type="xs:string"/>
+                  <xs:element name="Active" type="xs:boolean" minOccurs="0"/>
+                </xs:sequence>
+                <xs:attribute name="externalId" type="xs:string" use="required"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="Bookings" minOccurs="0">
+          <xs:complexType><xs:sequence>
+            <xs:element name="Booking" minOccurs="0" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="StartAt" type="xs:dateTime"/>
+                  <xs:element name="EndAt" type="xs:dateTime"/>
+                  <xs:element name="Status" type="xs:string"/>
+                </xs:sequence>
+                <xs:attribute name="externalId" type="xs:string" use="required"/>
+                <xs:attribute name="customerExternalId" type="xs:string" use="required"/>
+                <xs:attribute name="pitchExternalId" type="xs:string" use="required"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence></xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="batchId" type="xs:string" use="required"/>
+      <xs:attribute name="sourceSystem" type="xs:string" use="required"/>
+      <xs:attribute name="createdAt" type="xs:dateTime" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

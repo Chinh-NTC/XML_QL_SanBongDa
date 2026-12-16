@@ -1,0 +1,28 @@
+﻿@model XmlWorkspaceViewModel
+@{
+    ViewData["Title"] = "Trung tâm XML";
+}
+<div class="page-title-row"><div><div class="eyebrow">TÍCH HỢP DỮ LIỆU</div><h1>Trung tâm XML</h1><p>Kiểm tra cấu trúc XML theo XSD và chuyển đổi dữ liệu bằng XSLT.</p></div><a class="btn btn-outline-custom" asp-action="Sample">↓ Tải XML mẫu</a></div>
+<div class="xml-layout">
+    <section class="panel xml-upload">
+        <div class="panel-head"><div><h3>Kiểm tra tài liệu XML</h3><p>Upload một gói đồng bộ theo hợp đồng FootballFieldSync.</p></div><span class="xml-icon">⌘</span></div>
+        <form asp-action="Validate" method="post" enctype="multipart/form-data">
+            <label class="upload-zone" for="xmlFile"><span class="upload-symbol">↑</span><strong>Chọn tệp XML để kiểm tra</strong><small>Hỗ trợ .xml · Tối đa 2 MB</small><input id="xmlFile" name="file" type="file" accept=".xml,text/xml,application/xml" required /></label>
+            <button class="btn btn-primary-custom w-100 mt-3" type="submit">Kiểm tra XML với XSD　→</button>
+        </form>
+        <div class="xml-steps"><div><b>01</b><span>Đọc tài liệu XML</span></div><div><b>02</b><span>Validate theo XSD</span></div><div><b>03</b><span>Chuyển đổi XSLT</span></div></div>
+    </section>
+    <section class="panel schema-panel">
+        <div class="panel-head"><div><h3>Hợp đồng dữ liệu</h3><p>FootballFieldSync.xsd</p></div><span class="status connected"><i></i> AVAILABLE</span></div>
+        <div class="schema-tree"><div class="tree-root">▣ SyncBatch <small>batchId · sourceSystem · createdAt</small></div><div class="tree-child"><span>▤ Customers</span><small>Customer · FullName · Phone · Email</small></div><div class="tree-child"><span>⚽ Pitches</span><small>Pitch · Code · Name · Type</small></div><div class="tree-child"><span>▣ Bookings</span><small>Booking · StartAt · EndAt · Status</small></div></div>
+        <div class="schema-note">XSD kiểm soát cấu trúc, kiểu dữ liệu ngày giờ và các thuộc tính định danh bắt buộc.</div>
+    </section>
+</div>
+@if(Model.IsValid.HasValue){
+<section class="panel result-panel">
+    <div class="panel-head"><div><h3>Kết quả kiểm tra</h3><p>@Model.FileName</p></div><span class="status @(Model.IsValid.Value?"connected":"disconnected")"><i></i>@(Model.IsValid.Value?"XML HỢP LỆ":"XML KHÔNG HỢP LỆ")</span></div>
+    @if(Model.Errors.Count>0){<div class="validation-errors">@foreach(var error in Model.Errors){<p>⚠ @error</p>}</div>}
+    @if(Model.IsValid==true){<div class="success-note">✓ Tài liệu hợp lệ theo XSD. XSLT đã tạo bản xem trước HTML.</div><details class="code-details"><summary>Xem nội dung XML</summary><pre>@Model.XmlContent</pre></details><details class="code-details"><summary>Xem HTML được chuyển đổi</summary><pre>@Model.HtmlPreview</pre></details>}
+</section>
+}
+<div class="info-strip"><span>ⓘ</span> Sử dụng mục “Đồng bộ MySQL → SQL” để thực hiện quy trình Extract → Transform → Validate → Stage → Business Validation → Upsert → Commit & Log → Reconcile.</div>

@@ -1,0 +1,81 @@
+@model QuanLySanBong.Models.Sync.SyncResultViewModel
+@{
+    ViewData["Title"] = "Đồng bộ MySQL → SQL Server";
+    var hasResult = !string.IsNullOrWhiteSpace(Model.Status);
+}
+<div class="page-title-row">
+    <div>
+        <div class="eyebrow">TÍCH HỢP DỮ LIỆU · BÀI TẬP XML</div>
+        <h1>Đồng bộ dữ liệu qua XML</h1>
+        <p>Đọc dữ liệu MySQL, tạo XML trung gian, kiểm tra XSD và nạp vào SQL Server theo quy trình 8 bước.</p>
+    </div>
+    <a class="btn btn-outline-custom" asp-controller="Xml" asp-action="Index">← Trung tâm XML</a>
+</div>
+
+<div class="sync-layout">
+    <section class="panel sync-config">
+        <div class="panel-head">
+            <div><h3>Thiết lập đồng bộ</h3><p>Nguồn: FootballFieldSourceDB · Đích: FootballFieldManagementDB</p></div>
+            <span class="xml-icon">⇄</span>
+        </div>
+        <div class="sync-db-grid">
+            <div class="sync-db-card"><small>DATABASE NGUỒN</small><strong>MySQL</strong><span>source_customer · source_pitch · source_booking</span></div>
+            <div class="sync-db-arrow">→</div>
+            <div class="sync-db-card"><small>DATABASE ĐÍCH</small><strong>SQL Server</strong><span>KhachHang · SanBong · DatSan</span></div>
+        </div>
+        <form asp-action="Run" method="post" class="sync-run-form">
+            @Html.AntiForgeryToken()
+            <div class="sync-safety-note"><strong>Trước khi chạy</strong><span>Đảm bảo cả hai database đã hoạt động và SQL Server đã có các bảng Integration* cùng Staging* theo script thiết kế. Nên sao lưu database trước lần đồng bộ đầu tiên.</span></div>
+            <button class="btn btn-primary-custom w-100" type="submit" onclick="return confirm('Bắt đầu đồng bộ MySQL sang SQL Server? Dữ liệu nguồn không bị xóa.');">Bắt đầu đồng bộ <span>→</span></button>
+        </form>
+    </section>
+    <section class="panel sync-guide">
+        <div class="panel-head"><div><h3>Quy trình đồng bộ 8 bước</h3><p>Được triển khai theo tài liệu thiết kế XML của dự án.</p></div></div>
+        <div class="sync-steps">
+            <div><b>01</b><span><strong>Extract</strong><small>Đọc dữ liệu từ MySQL</small></span></div>
+            <div><b>02</b><span><strong>Transform</strong><small>Ánh xạ thành XML trung gian</small></span></div>
+            <div><b>03</b><span><strong>Validate</strong><small>Kiểm tra XML bằng XSD</small></span></div>
+            <div><b>04</b><span><strong>Stage</strong><small>Nạp vào bảng staging SQL Server</small></span></div>
+            <div><b>05</b><span><strong>Business validation</strong><small>Kiểm tra dữ liệu và tham chiếu</small></span></div>
+            <div><b>06</b><span><strong>Upsert</strong><small>Thêm mới hoặc cập nhật, chống trùng</small></span></div>
+            <div><b>07</b><span><strong>Commit & Log</strong><small>Lưu kết quả và nhật ký đồng bộ</small></span></div>
+            <div><b>08</b><span><strong>Reconcile</strong><small>Đối soát số lượng bản ghi</small></span></div>
+        </div>
+    </section>
+</div>
+
+@if (hasResult)
+{
+    <section class="panel sync-result mt-4">
+        <div class="panel-head sync-result-head">
+            <div><h3>Kết quả đồng bộ</h3><p>Batch: @Model.BatchId</p></div>
+            <span class="sync-status @(Model.Status == "Completed" ? "ok" : Model.Status == "Failed" ? "failed" : "warning")">@Model.Status</span>
+        </div>
+        <div class="sync-result-message">@Model.Message</div>
+        <div class="sync-metrics">
+            <div><small>Khách hàng đọc</small><strong>@Model.CustomersRead</strong></div>
+            <div><small>Sân đọc</small><strong>@Model.PitchesRead</strong></div>
+            <div><small>Đặt sân đọc</small><strong>@Model.BookingsRead</strong></div>
+            <div><small>Inserted</small><strong>@Model.Inserted</strong></div>
+            <div><small>Updated</small><strong>@Model.Updated</strong></div>
+            <div><small>Skipped</small><strong>@Model.Skipped</strong></div>
+            <div><small>Rejected</small><strong>@Model.Rejected</strong></div>
+        </div>
+        <div class="sync-result-columns">
+            <div>
+                <h4>Các bước đã thực hiện</h4>
+                <ul class="sync-log-list">@foreach (var step in Model.Steps) { <li>@step</li> }</ul>
+            </div>
+            @if (Model.Errors.Count > 0)
+            {
+                <div><h4>Thông tin cần xử lý</h4><ul class="sync-error-list">@foreach (var error in Model.Errors) { <li>@error</li> }</ul></div>
+            }
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.XmlFileName))
+        {
+            <div class="sync-xml-actions"><a class="btn btn-outline-custom" asp-action="Download" asp-route-fileName="@Model.XmlFileName">↓ Tải XML trung gian</a></div>
+            <details class="report-xml-details"><summary>Xem XML trung gian đã tạo</summary><pre>@Model.XmlPreview</pre></details>
+        }
+    </section>
+}
+<div class="info-strip mt-3"><span>ⓘ</span> Đồng bộ một chiều MySQL → XML → SQL Server. Dữ liệu MySQL được giữ nguyên; hệ thống sử dụng externalId và IntegrationEntityMap để nhận diện bản ghi đã đồng bộ.</div>

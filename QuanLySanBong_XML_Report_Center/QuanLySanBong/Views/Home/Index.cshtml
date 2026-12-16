@@ -1,0 +1,36 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Tổng quan";
+}
+<section class="welcome-row">
+    <div><div class="eyebrow"><span class="eyebrow-dot"></span> BẢNG ĐIỀU KHIỂN</div><h1>Chào mừng trở lại!</h1><p>Theo dõi hoạt động cụm sân và tình trạng dữ liệu trong một màn hình.</p></div>
+    <a class="btn btn-primary-custom" asp-controller="Xml" asp-action="Index">⌘　Trung tâm XML</a>
+</section>
+<section class="hero-panel">
+    <div class="hero-copy"><span class="hero-kicker">FIELDPRO · MATCH DAY READY</span><h2>Vận hành mượt mà.<br><em>Trận đấu trọn vẹn.</em></h2><p>Quản lý sân, lịch đặt và dữ liệu đồng bộ trên cùng một nền tảng.</p><a asp-controller="Data" asp-action="Index" asp-route-key="pitches" class="hero-link">Khám phá hệ thống <span>↗</span></a></div>
+    <div class="hero-art"><div class="stadium-ring"></div><div class="ball">⚽</div><div class="hero-stat"><strong>5<span>v</span>5</strong><small>PLAY THE GAME</small></div><div class="field-line line-one"></div><div class="field-line line-two"></div></div>
+</section>
+<div class="section-heading"><div><h3>Chỉ số vận hành</h3><p>Số liệu được lấy trực tiếp từ database đã cấu hình.</p></div><span class="updated">Cập nhật @Model.UpdatedAt</span></div>
+<div class="stats-grid">
+    <a class="stat-card" asp-controller="Data" asp-action="Index" asp-route-key="pitches"><div class="stat-top"><span class="stat-icon green">⚽</span><span class="stat-label">SÂN BÓNG</span></div><div class="stat-value">@Model.PitchCount</div><div class="stat-foot">Tổng số sân trong hệ thống <span>↗</span></div></a>
+    <a class="stat-card" asp-controller="Data" asp-action="Index" asp-route-key="bookings"><div class="stat-top"><span class="stat-icon blue">▣</span><span class="stat-label">ĐẶT SÂN</span></div><div class="stat-value">@Model.BookingCount</div><div class="stat-foot">Bản ghi đặt sân <span>↗</span></div></a>
+    <a class="stat-card" asp-controller="Data" asp-action="MySql" asp-route-table="source_customer"><div class="stat-top"><span class="stat-icon orange">♙</span><span class="stat-label">KHÁCH HÀNG NGUỒN</span></div><div class="stat-value">@Model.CustomerCount</div><div class="stat-foot">Dữ liệu từ MySQL <span>↗</span></div></a>
+    <a class="stat-card" asp-controller="Data" asp-action="MySql" asp-route-table="source_pitch"><div class="stat-top"><span class="stat-icon purple">⇄</span><span class="stat-label">SÂN NGUỒN MYSQL</span></div><div class="stat-value">@Model.ProductCount</div><div class="stat-foot">Dữ liệu nguồn đồng bộ <span>↗</span></div></a>
+</div>
+<div class="content-grid">
+    <section class="panel connection-panel">
+        <div class="panel-head"><div><h3>Kết nối hệ thống</h3><p>Trạng thái hai hệ quản trị dữ liệu</p></div><span class="live-pill"><i></i> LIVE CHECK</span></div>
+        <div class="connection-item"><div class="db-symbol sql-symbol">SQL</div><div class="connection-info"><strong>Microsoft SQL Server</strong><small>@Model.SqlMessage</small></div><span class="status @(Model.SqlConnected?"connected":"disconnected")"><i></i>@(Model.SqlConnected?"Đã kết nối":"Chưa kết nối")</span></div>
+        <div class="connection-item"><div class="db-symbol mysql-symbol">MY</div><div class="connection-info"><strong>MySQL / MariaDB</strong><small>@Model.MySqlMessage</small></div><span class="status @(Model.MySqlConnected?"connected":"disconnected")"><i></i>@(Model.MySqlConnected?"Đã kết nối":"Chưa kết nối")</span></div>
+        <div class="connection-note">Nếu trạng thái chưa kết nối, hãy kiểm tra chuỗi kết nối trong <code>appsettings.json</code>.</div>
+    </section>
+    <section class="panel quick-panel">
+        <div class="panel-head"><div><h3>Truy cập nhanh</h3><p>Các khu vực làm việc thường dùng</p></div></div>
+        <div class="quick-grid">
+            <a asp-controller="Data" asp-action="Index" asp-route-key="pitches"><span>⚽</span><strong>Danh sách sân</strong><small>Xem dữ liệu sân bóng</small></a>
+            <a asp-controller="Data" asp-action="Index" asp-route-key="bookings"><span>▣</span><strong>Đặt sân</strong><small>Tra cứu lịch đặt</small></a>
+            <a asp-controller="Data" asp-action="Index" asp-route-key="customers"><span>♙</span><strong>Khách hàng</strong><small>Hồ sơ khách hàng</small></a>
+            <a asp-controller="Xml" asp-action="Index"><span>⌘</span><strong>XML Workspace</strong><small>Kiểm tra và chuyển đổi XML</small></a>
+        </div>
+    </section>
+</div>

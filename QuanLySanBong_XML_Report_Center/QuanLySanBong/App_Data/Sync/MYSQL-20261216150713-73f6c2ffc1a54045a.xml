@@ -1,0 +1,24 @@
+﻿<SyncBatch batchId="MYSQL-20261216150713-73f6c2ffc1a54045a" sourceSystem="FootballFieldSourceDB" createdAt="2026-12-16T15:07:13.6028859+00:00">
+  <Customers>
+    <Customer externalId="CUS-1001">
+      <FullName>Nguyen Van A</FullName>
+      <Phone>0900000001</Phone>
+      <Email>a@example.com</Email>
+    </Customer>
+  </Customers>
+  <Pitches>
+    <Pitch externalId="PITCH-05">
+      <Code>S05-01</Code>
+      <Name>San 5 so 01</Name>
+      <Type>FIVE_A_SIDE</Type>
+      <Active>true</Active>
+    </Pitch>
+  </Pitches>
+  <Bookings>
+    <Booking externalId="BOOK-9001" customerExternalId="CUS-1001" pitchExternalId="PITCH-05">
+      <StartAt>2027-01-10T10:00:00.000</StartAt>
+      <EndAt>2027-01-10T11:00:00.000</EndAt>
+      <Status>REQUESTED</Status>
+    </Booking>
+  </Bookings>
+</SyncBatch>

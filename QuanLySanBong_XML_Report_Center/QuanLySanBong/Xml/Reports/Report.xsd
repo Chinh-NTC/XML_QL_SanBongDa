@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="Report">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="ReportInfo">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Title" type="xs:string"/>
+              <xs:element name="SourceDatabase" type="xs:string"/>
+              <xs:element name="SourceTable" type="xs:string"/>
+              <xs:element name="FromDate" type="xs:string"/>
+              <xs:element name="ToDate" type="xs:string"/>
+              <xs:element name="RecordCount" type="xs:nonNegativeInteger"/>
+              <xs:element name="DateFilterApplied" type="xs:boolean"/>
+              <xs:element name="DateColumn" type="xs:string"/>
+              <xs:element name="RowLimit" type="xs:positiveInteger"/>
+              <xs:element name="WasLimited" type="xs:boolean"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Records">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Record" minOccurs="0" maxOccurs="500">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="Field" minOccurs="0" maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:sequence><xs:element name="Value" type="xs:string"/></xs:sequence>
+                        <xs:attribute name="name" type="xs:string" use="required"/>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="number" type="xs:positiveInteger" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="type" type="xs:string" use="required"/>
+      <xs:attribute name="generatedAt" type="xs:dateTime" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

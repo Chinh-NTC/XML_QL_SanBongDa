@@ -1,0 +1,57 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · FieldPro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" asp-controller="Home" asp-action="Index">
+            <span class="brand-mark">F</span>
+            <span><strong>FIELD<span>PRO</span></strong><small>SPORTS MANAGEMENT</small></span>
+        </a>
+        <div class="side-caption">TỔNG QUAN</div>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="Home"?"active":"")" asp-controller="Home" asp-action="Index"><span>▦</span> Tổng quan</a>
+        <div class="side-caption">VẬN HÀNH</div>
+        <a class="side-link" asp-controller="Data" asp-action="Index" asp-route-key="pitches"><span>⚽</span> Sân bóng</a>
+        <a class="side-link" asp-controller="Data" asp-action="Index" asp-route-key="bookings"><span>▣</span> Đặt sân</a>
+        <a class="side-link" asp-controller="Data" asp-action="Index" asp-route-key="customers"><span>♙</span> Khách hàng</a>
+        <a class="side-link" asp-controller="Data" asp-action="Index" asp-route-key="invoices"><span>▤</span> Hóa đơn</a>
+        <a class="side-link" asp-controller="Data" asp-action="Index" asp-route-key="products"><span>◈</span> Sản phẩm</a>
+        <a class="side-link" asp-controller="Data" asp-action="Index" asp-route-key="inventory"><span>▥</span> Kho hàng</a>
+        <a class="side-link" asp-controller="Data" asp-action="Index" asp-route-key="staff"><span>♧</span> Nhân viên</a>
+        <div class="side-caption">TÍCH HỢP & DỮ LIỆU</div>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="Xml"?"active":"")" asp-controller="Xml" asp-action="Index"><span>⌘</span> Trung tâm XML</a>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="XmlReports"?"active":"")" asp-controller="XmlReports" asp-action="Index"><span>▤</span> Báo cáo XML</a>
+        <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="XmlSync"?"active":"")" asp-controller="XmlSync" asp-action="Index"><span>⇄</span> Đồng bộ MySQL → SQL</a>
+        <a class="side-link" asp-controller="Data" asp-action="MySql" asp-route-table="source_customer"><span>⇄</span> Dữ liệu MySQL</a>
+        <div class="sidebar-bottom">
+            <div class="help-card"><div class="help-icon">✦</div><strong>FieldPro Workspace</strong><p>Quản lý vận hành sân bóng tập trung.</p><span>PHIÊN BẢN ĐỒ ÁN</span></div>
+            <div class="user-mini"><div class="avatar">AD</div><div><strong>Quản trị viên</strong><small>Workspace local</small></div><span class="online-dot"></span></div>
+        </div>
+    </aside>
+    <main class="main-area">
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle" aria-label="Mở menu">☰</button>
+            <div class="breadcrumb">Workspace <span>/</span> <strong>@ViewData["Title"]</strong></div>
+            <div class="top-actions"><span class="top-date">@DateTime.Now.ToString("dddd, dd/MM/yyyy")</span><span class="top-avatar">AD</span></div>
+        </header>
+        <div class="page-content">
+            @if (TempData["Error"] is string error) { <div class="alert alert-warning">@error</div> }
+            @RenderBody()
+        </div>
+        <footer class="footer">© @DateTime.Now.Year FieldPro · Football Field Management <span>Built for better game days.</span></footer>
+    </main>
+</div>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

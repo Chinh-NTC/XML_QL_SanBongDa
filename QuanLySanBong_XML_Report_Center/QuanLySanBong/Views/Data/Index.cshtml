@@ -1,0 +1,99 @@
+﻿@model TableExplorerViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    string ColumnClass(string name)
+    {
+        var n = name.ToLowerInvariant();
+        if (n.EndsWith("id") || n.Contains("soluong") || n.Contains("số lượng") || n.Contains("songuoi")) return "cell-center";
+        if (n.Contains("gia") || n.Contains("tien") || n.Contains("tong") || n.Contains("amount") || n.Contains("price")) return "cell-number";
+        return "";
+    }
+}
+<div class="page-title-row">
+    <div>
+        <div class="eyebrow">QUẢN LÝ DỮ LIỆU</div>
+        <h1>@Model.Title</h1>
+        <p>Bảng <code>dbo.@Model.TableName</code> <span class="meta-separator">·</span> Hiển thị tối đa 100 bản ghi gần nhất.</p>
+    </div>
+    <a class="btn btn-outline-custom" asp-controller="Home" asp-action="Index">← Tổng quan</a>
+</div>
+
+<section class="panel table-panel data-explorer">
+    <div class="panel-head data-panel-head">
+        <div>
+            <h3>Dữ liệu @Model.Title</h3>
+            <p><strong class="record-count">@Model.TotalRows</strong> bản ghi được tải</p>
+        </div>
+        <span class="read-only"><span class="read-only-dot"></span> CHẾ ĐỘ XEM</span>
+    </div>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty-state">
+            <span>▤</span>
+            <strong>Chưa có dữ liệu trong bảng</strong>
+            <p>Bảng hiện chưa có bản ghi. Đây không nhất thiết là lỗi kết nối.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive data-table-wrap">
+            <table class="table data-table polished-table">
+                <thead>
+                    <tr>
+                        @foreach (var col in Model.Columns)
+                        {
+                            <th class="@ColumnClass(col)">@col</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            @for (var i = 0; i < row.Count; i++)
+                            {
+                                var value = row[i] ?? "—";
+                                var column = Model.Columns[i];
+                                var isBoolean = bool.TryParse(value, out var boolValue);
+                                var columnLower = column.ToLowerInvariant();
+                                var isStatusColumn = columnLower.Contains("trangthai") || columnLower.Contains("status") || columnLower.Contains("tinhtrang");
+                                var normalized = value.Trim().ToLowerInvariant();
+                                var statusClass = normalized switch
+                                {
+                                    "active" or "hoạt động" or "completed" or "paid" or "success" or "đã thanh toán" or "đã hoàn thành" => "state-positive",
+                                    "inactive" or "ngừng hoạt động" or "cancelled" or "canceled" or "failed" or "đã hủy" or "không hoạt động" => "state-negative",
+                                    "pending" or "requested" or "chờ xử lý" or "chờ thanh toán" or "processing" => "state-pending",
+                                    "maintenance" or "bảo trì" or "blocked" or "đang bảo trì" => "state-neutral",
+                                    _ => "state-neutral"
+                                };
+                                <td class="@ColumnClass(column)">
+                                    @if (value == "—")
+                                    {
+                                        <span class="cell-muted">—</span>
+                                    }
+                                    else if (isBoolean)
+                                    {
+                                        <span class="boolean-badge @(boolValue ? "state-positive" : "state-negative")">
+                                            <span class="badge-dot"></span>@(boolValue ? "Có" : "Không")
+                                        </span>
+                                    }
+                                    else if (isStatusColumn)
+                                    {
+                                        <span class="status-badge @statusClass"><span class="badge-dot"></span>@value</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="cell-value">@value</span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<div class="info-strip"><span>ⓘ</span> Màn hình hiện ở chế độ đọc để bảo vệ dữ liệu nghiệp vụ. Các thao tác thêm, sửa, xóa sẽ được triển khai theo từng quy trình có kiểm soát.</div>

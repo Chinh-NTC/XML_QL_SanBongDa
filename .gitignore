@@ -1,0 +1,115 @@
+
+# ==========================================
+# Visual Studio
+# ==========================================
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# ==========================================
+# Build outputs
+# ==========================================
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]rtifacts/
+
+# ==========================================
+# .NET / NuGet
+# ==========================================
+*.dll
+*.exe
+*.pdb
+*.cache
+project.lock.json
+project.fragment.lock.json
+packages/
+.nuget/
+
+# ==========================================
+# User-specific settings
+# ==========================================
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+
+# ==========================================
+# Environment variables / Secrets
+# ==========================================
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# Database files
+# ==========================================
+*.mdf
+*.ldf
+*.bak
+*.trn
+*.db
+*.sqlite
+*.sqlite3
+
+# ==========================================
+# Logs
+# ==========================================
+*.log
+logs/
+LogFiles/
+
+# ==========================================
+# Temporary files
+# ==========================================
+*.tmp
+*.temp
+*.swp
+*.swo
+~$*
+
+# ==========================================
+# OS generated files
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==========================================
+# Generated XML / Reports
+# ==========================================
+*.generated.xml
+*.generated.html
+*.generated.xslt
+Export/
+Generated/
+Temp/
+
+# ==========================================
+# Test results
+# ==========================================
+TestResults/
+coverage/
+coverage.*
+
+# ==========================================
+# Node.js (if used)
+# ==========================================
+node_modules/
+dist/
+npm-debug.log*
+
+# ==========================================
+# Python (if used)
+# ==========================================
+__pycache__/
+*.py[cod]
+.venv/
+venv/

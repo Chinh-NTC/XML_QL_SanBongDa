@@ -1,0 +1,97 @@
+﻿@model QuanLySanBong.Models.Reports.XmlReportPageViewModel
+@{
+    ViewData["Title"] = "Báo cáo XML";
+}
+<div class="page-title-row">
+    <div>
+        <div class="eyebrow">TÍCH HỢP & BÁO CÁO</div>
+        <h1>Trung tâm báo cáo XML</h1>
+        <p>Tạo biểu mẫu báo cáo từ dữ liệu SQL Server, kiểm tra cấu trúc và tải về dưới định dạng XML hoặc HTML.</p>
+    </div>
+    <a class="btn btn-outline-custom" asp-controller="Xml" asp-action="Index">← Trung tâm XML</a>
+</div>
+
+<div class="report-layout">
+    <section class="panel report-config">
+        <div class="panel-head">
+            <div><h3>Thiết lập báo cáo</h3><p>Chọn loại báo cáo và khoảng thời gian cần tổng hợp.</p></div>
+            <span class="xml-icon">▤</span>
+        </div>
+        <form asp-action="Preview" method="post">
+            @Html.AntiForgeryToken()
+            <div class="report-form-body">
+                <label class="form-label" for="ReportKey">Loại báo cáo</label>
+                <select class="form-select report-select" id="ReportKey" name="ReportKey">
+                    @foreach (var option in Model.Options)
+                    {
+                        <option value="@option.Key" selected="@(Model.ReportKey == option.Key)">@option.Title · dbo.@option.Table</option>
+                    }
+                </select>
+                <div class="report-date-grid">
+                    <div>
+                        <label class="form-label" for="FromDate">Từ ngày</label>
+                        <input class="form-control" type="date" id="FromDate" name="FromDate" value="@Model.FromDate?.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div>
+                        <label class="form-label" for="ToDate">Đến ngày</label>
+                        <input class="form-control" type="date" id="ToDate" name="ToDate" value="@Model.ToDate?.ToString("yyyy-MM-dd")" />
+                    </div>
+                </div>
+                <button class="btn btn-primary-custom w-100 mt-3" type="submit">Tạo báo cáo <span>→</span></button>
+            </div>
+        </form>
+        <div class="report-hint"><span>ⓘ</span><div>Dữ liệu được đọc trực tiếp từ SQL Server. Hệ thống giới hạn tối đa 500 bản ghi mỗi lần xuất để bảo vệ hiệu năng.</div></div>
+    </section>
+
+    <section class="panel report-guide">
+        <div class="panel-head"><div><h3>Quy trình tạo báo cáo</h3><p>XML là dữ liệu gốc, XSLT định dạng bản xem trước.</p></div></div>
+        <div class="report-flow">
+            <div><b>01</b><span><strong>SQL Server</strong><small>Truy vấn dữ liệu nghiệp vụ</small></span></div>
+            <i>↓</i>
+            <div><b>02</b><span><strong>XDocument</strong><small>Tạo tài liệu XML có cấu trúc</small></span></div>
+            <i>↓</i>
+            <div><b>03</b><span><strong>XSLT</strong><small>Chuyển XML thành biểu mẫu HTML</small></span></div>
+            <i>↓</i>
+            <div><b>04</b><span><strong>Export</strong><small>Tải XML gốc hoặc HTML để in</small></span></div>
+        </div>
+    </section>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Error))
+{
+    <div class="alert alert-warning mt-3">@Model.Error</div>
+}
+
+@if (Model.Result is not null)
+{
+    var r = Model.Result;
+    <section class="panel report-result mt-4">
+        <div class="panel-head report-result-head">
+            <div><h3>@r.Title</h3><p>Nguồn: dbo.@r.TableName · @r.Records.Count bản ghi</p></div>
+            <div class="report-actions">
+                <a class="btn btn-outline-custom" asp-action="DownloadXml" asp-route-reportKey="@r.Key" asp-route-fromDate="@r.FromDate?.ToString("yyyy-MM-dd")" asp-route-toDate="@r.ToDate?.ToString("yyyy-MM-dd")">↓ Tải XML</a>
+                <a class="btn btn-primary-custom" asp-action="DownloadHtml" asp-route-reportKey="@r.Key" asp-route-fromDate="@r.FromDate?.ToString("yyyy-MM-dd")" asp-route-toDate="@r.ToDate?.ToString("yyyy-MM-dd")">Tải biểu mẫu HTML</a>
+            </div>
+        </div>
+        <div class="report-meta">
+            <span><small>Khoảng thời gian</small><strong>@(r.FromDate?.ToString("dd/MM/yyyy") ?? "Tất cả") – @(r.ToDate?.ToString("dd/MM/yyyy") ?? "Hiện tại")</strong></span>
+            <span><small>Số bản ghi</small><strong>@r.Records.Count</strong></span>
+            <span><small>Thời điểm tạo</small><strong>@r.GeneratedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</strong></span>
+        </div>
+        @if (!r.DateFilterApplied && (r.FromDate.HasValue || r.ToDate.HasValue))
+        {
+            <div class="report-notice">Bảng dbo.@r.TableName không có cột ngày phù hợp đã cấu hình. Báo cáo đang hiển thị dữ liệu gần nhất mà không lọc theo ngày.</div>
+        }
+        @if (r.WasLimited)
+        {
+            <div class="report-notice">Kết quả đạt giới hạn 500 bản ghi. Hãy thu hẹp khoảng thời gian để xem dữ liệu chi tiết hơn.</div>
+        }
+        <div class="report-preview-frame">
+            <iframe title="Bản xem trước báo cáo" sandbox="" srcdoc="@r.Html"></iframe>
+        </div>
+        <details class="report-xml-details">
+            <summary>Xem cấu trúc XML được tạo</summary>
+            <pre>@r.Xml.ToString()</pre>
+        </details>
+    </section>
+}
